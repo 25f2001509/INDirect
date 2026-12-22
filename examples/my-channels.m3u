@@ -1,0 +1,120 @@
+#EXTM3U x-tvg-url="https://guide.example.com/epg.xml.gz" x-watermark="https://cdn.example.com/logos/provider.png" x-watermark-opacity="0.8" x-watermark-width="160" x-watermark-position="bottom-right" x-watermark-margin="48,40"
+#
+# INDirect playlist template for your own channels.
+# Replace every example.com address, key and token with your own.
+#
+# How an entry works
+#   - A channel is an #EXTINF line, then any #KODIPROP / #EXTVLCOPT / #EXTHTTP lines, then the
+#     stream URL on its own line. Those extra lines apply only to the URL right after them.
+#     (#KODIPROP lines may also go above #EXTINF; the app reads both orders.)
+#   - Lines that start with "# " like this one are comments; the app ignores them.
+#   - x-tvg-url (first line) is your XMLTV guide. Several guides: separate them with commas.
+#     A channel's tvg-id must match a <channel id="..."> in the guide (the app falls back to
+#     matching by name).
+#   - tvg-chno is the channel number, tvg-logo the logo URL, group-title the group.
+#     Give every channel a group-title: a channel without one joins the group above it.
+#
+# Provider logo (first line): drawn over the picture on every channel, like a DTH logo.
+# Delete x-watermark and the app shows its owner's logo instead, if there is one. All the other
+# x-watermark-… settings are optional.
+#   x-watermark            address of the logo image (PNG with transparency looks best)
+#   x-watermark-opacity    0 to 1, or a percentage: "0.8", "80%" or "80"          (default 0.8)
+#   x-watermark-width      pixels on a 1920x1080 picture, or "12%" of its width   (default 160)
+#   x-watermark-height     same units; give one of width/height to keep the logo's shape
+#   x-watermark-position   top-left | top-right | bottom-left | bottom-right     (default bottom-right)
+#                          or "1700,60": the logo's top left corner, from the left and the top
+#   x-watermark-margin     distance from the picture's edges, "x,y" or one value (default 48,40)
+#
+# Stream URLs: the ending tells the app which player to use.
+#   .m3u8  HLS       best for channels without DRM
+#   .mpd   DASH      use this for DRM channels (ClearKey or Widevine)
+#   .ts    MPEG-TS   what most IPTV panels serve
+#   no ending        add a manifest_type line (example 8), or the app probes the stream
+#
+# Backup links: put one or more #EXTBACKUP lines between #EXTINF and the stream URL. When the
+# channel can't be played, the app tries them in order. They use the channel's own headers and DRM
+# lines; add "|Header=value" to give a backup its own headers.
+#   #EXTBACKUP:https://backup.example.com/live/news/index.m3u8
+#
+# Base64: any stream URL or license_key value may be base64-encoded instead, the whole line or
+# just the URL before "|headers". Make one with:  printf %s 'https://…' | base64
+# It only hides the address from a casual look; anyone can decode it, so keep tokens on your server.
+
+
+# 1. Plain HLS channel, no protection
+#EXTINF:-1 tvg-id="news.mychannels" tvg-chno="1" tvg-logo="https://cdn.example.com/logos/news.png" group-title="News",My News
+https://cdn.example.com/live/news/index.m3u8
+
+# 2. MPEG-TS channel
+#EXTINF:-1 tvg-id="sports.mychannels" tvg-chno="2" tvg-logo="https://cdn.example.com/logos/sports.png" group-title="Sports",My Sports
+http://stream.example.com:8080/live/sports.ts
+
+# 3. Your server only answers requests with this User-Agent and Referer.
+#    Same thing on one line:  URL|User-Agent=MyIPTV/1.0&Referer=https://www.example.com/
+#EXTINF:-1 tvg-id="movies.mychannels" tvg-chno="3" group-title="Movies",My Movies
+#EXTVLCOPT:http-user-agent=MyIPTV/1.0
+#EXTVLCOPT:http-referrer=https://www.example.com/
+https://cdn.example.com/live/movies/index.m3u8
+
+# 4. A cookie and a token header sent with every request (manifest and segments)
+#EXTINF:-1 tvg-id="movies-hd.mychannels" tvg-chno="4" group-title="Movies",My Movies HD
+#EXTHTTP:{"cookie":"session=abc123","X-Auth-Token":"abc123"}
+https://cdn.example.com/live/movies-hd/index.m3u8
+
+# 5. ClearKey DRM with the key in the playlist. Quickest to test, but anyone who has the
+#    playlist has the key. Format: <key ID>:<key>, 32 hex characters each, the same pair you
+#    encrypted the stream with. Several keys: kid1:key1,kid2:key2
+#EXTINF:-1 tvg-id="premium1.mychannels" tvg-chno="10" group-title="Premium",Premium One
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key=00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100
+https://cdn.example.com/live/premium1/manifest.mpd
+
+# 6. ClearKey DRM from a key server you host, so the key is not in the playlist.
+#    The app sends the X-Auth-Token header with the key request; your server checks it and
+#    returns {"keys":[{"kty":"oct","kid":"<base64url key ID>","k":"<base64url key>"}],"type":"temporary"}
+#EXTINF:-1 tvg-id="premium2.mychannels" tvg-chno="11" group-title="Premium",Premium Two
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key=https://keys.example.com/clearkey/premium2|X-Auth-Token=abc123
+https://cdn.example.com/live/premium2/manifest.mpd
+
+# 7. Widevine DRM with your licence server (from your DRM provider) and a session token.
+#    license_key = licence URL | request headers | request body | response format
+#    R{SSM} sends the raw Widevine challenge; an empty last part means the server answers with
+#    the raw licence. b{SSM}, B{SSM} and JSON answers work too, as in Kodi.
+#EXTINF:-1 tvg-id="premium3.mychannels" tvg-chno="12" group-title="Premium",Premium Three
+#KODIPROP:inputstream.adaptive.license_type=com.widevine.alpha
+#KODIPROP:inputstream.adaptive.license_key=https://license.example.com/widevine|Authorization=Bearer%20abc123|R{SSM}|
+https://cdn.example.com/live/premium3/manifest.mpd
+
+# 8. Stream URL with no file ending: say what it is (hls or mpd)
+#EXTINF:-1 tvg-chno="20" group-title="Events",Live Event
+#KODIPROP:inputstream.adaptive.manifest_type=hls
+https://cdn.example.com/live/event?token=abc123
+
+# 9. Catch-up: past programmes in the guide become playable. Your server must keep an archive.
+#    The app fills in {utc} = programme start and {lutc} = now (Unix seconds, UTC); also
+#    available: {utcend}, {duration}, {offset}, {Y}{m}{d}{H}{M}{S}.
+#    On a Flussonic server use catchup="flussonic" and leave out catchup-source.
+#EXTINF:-1 tvg-id="news2.mychannels" tvg-chno="30" group-title="News" catchup="append" catchup-days="7" catchup-source="?utc={utc}&lutc={lutc}",My News 2
+https://cdn.example.com/live/news2/index.m3u8
+
+# 10. Radio station (audio only, so the app doesn't wait for a picture)
+#EXTINF:-1 tvg-chno="100" group-title="Radio" radio="true",My Radio
+https://cdn.example.com/radio/station1/index.m3u8
+
+# 11. A movie. Video files (.mp4, .mkv, .avi, .m4v, .mov) go to Movies on their own; HLS and DASH
+#     movies need type="movie". tvg-logo is the poster, group-title the category, "(2024)" the year.
+#     The DRM and header lines work the same as on channels. tvg-imdb / tvg-tmdb (an id or the
+#     page link) add IMDb and TMDB buttons to the movie page.
+#EXTINF:-1 type="movie" tvg-imdb="tt0000001" tvg-tmdb="12345" tvg-logo="https://cdn.example.com/posters/big-film.jpg" group-title="Action",Big Film (2024)
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key=00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100
+https://cdn.example.com/vod/big-film/manifest.mpd
+
+# 12. Series episodes. Name them "Show S01E02": episodes with the same show name and group-title
+#     become one series. Video-file episodes are found on their own; HLS and DASH ones need
+#     type="series". (type="live" keeps a video file in Live TV.)
+#EXTINF:-1 type="series" tvg-logo="https://cdn.example.com/posters/my-show.jpg" group-title="Drama",My Show S01E01
+https://cdn.example.com/vod/my-show/s01e01/index.m3u8
+#EXTINF:-1 type="series" tvg-logo="https://cdn.example.com/posters/my-show.jpg" group-title="Drama",My Show S01E02
+https://cdn.example.com/vod/my-show/s01e02/index.m3u8

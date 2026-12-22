@@ -1,0 +1,29 @@
+#EXTM3U
+# INDirect sample: a live channel, movies and one series. Details (poster, plot, cast…) come from
+# TMDB, found by the tvg-imdb / tvg-tmdb id, or by title and year when there's no id.
+# All streams are open Blender Foundation / public test content.
+#
+# Movies:   video files (.mp4 .mkv .mov …) go to Movies on their own; HLS/DASH need type="movie".
+# Series:   name episodes "Show S01E02"; HLS/DASH episodes need type="series".
+# Ids:      tvg-imdb="tt…" or an IMDb link, tvg-tmdb="12345" or a TMDB link, tvg-year="2012".
+
+#EXTINF:-1 tvg-id="mux.test" tvg-chno="1" group-title="Test Channels",Mux Test Stream
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
+
+#EXTINF:-1 tvg-imdb="tt2285752" tvg-tmdb="133701" tvg-year="2012" group-title="Blender Open Movies",Tears of Steel
+https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov
+
+#EXTINF:-1 type="movie" tvg-imdb="https://www.imdb.com/title/tt2285752/" tvg-tmdb="https://www.themoviedb.org/movie/133701-tears-of-steel" group-title="Blender Open Movies",Tears of Steel (HLS) (2012)
+https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8
+
+#EXTINF:-1 tvg-imdb="tt1727587" tvg-tmdb="45745" group-title="Trailers",Sintel - Trailer (2010)
+https://download.blender.org/durian/trailer/sintel_trailer-480p.mp4
+
+#EXTINF:-1 tvg-imdb="tt1254207" tvg-tmdb="10378" group-title="Trailers",Big Buck Bunny - Trailer (2008)
+https://download.blender.org/peach/trailer/trailer_480p.mov
+
+#EXTINF:-1 type="series" group-title="Open Shorts",Open Shorts S01E01
+https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8
+
+#EXTINF:-1 group-title="Open Shorts",Open Shorts S01E02
+https://download.blender.org/durian/trailer/sintel_trailer-480p.mp4
