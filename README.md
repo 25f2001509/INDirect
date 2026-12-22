@@ -66,4 +66,4 @@ from.
 ## Licence
 
 INDirect is under the MIT licence: see [LICENSE](LICENSE). The apps also contain FFmpeg, which is under the GNU LGPL 2.1
-or later. Its unchanged source code and the scripts that build it are in the `ffmpeg-source.zip` of each release.
+or later. Its unchanged source code and the scripts that build it are in the `FFmpeg-source.zip` of each release.
